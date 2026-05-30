@@ -1,0 +1,6 @@
+{
+  "appId": "com.myhtmlapp.app",
+  "appName": "MyHtmlApp",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
