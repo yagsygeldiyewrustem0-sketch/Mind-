@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zihin Sarayı</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #1e1e1e;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+        h1 {
+            color: #00adb5;
+            margin-top: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+        .palace-selector-zone {
+            background-color: #1a1a1a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #333;
+        }
+        select {
+            background-color: #2d2d2d;
+            color: #00adb5;
+            border: 1px solid #00adb5;
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .input-panel {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #444;
+            margin-bottom: 15px;
+        }
+        .word-rows-container {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #252830;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #393e46;
+        }
+        .row-num {
+            font-weight: bold;
+            color: #00adb5;
+            min-width: 35px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .row-word, .row-hint {
+            padding: 8px;
+            background: #121212;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .row-word { flex: 2; }
+        .row-hint { flex: 3; color: #00adb5; }
+        .row-word:focus, .row-hint:focus { border-color: #00adb5; outline: none; }
+        .row-del {
+            background: #b30000;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .row-del:hover { background: #990000; }
+        .add-row-btn {
+            background-color: #2d2d2d;
+            border: 1px dashed #00adb5;
+            color: #00adb5;
+            margin-bottom: 15px;
+            width: 100%;
+            padding: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+        .add-row-btn:hover { background-color: #1a2a30; }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .options-group {
+            background-color: #252830;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            border: 1px solid #393e46;
+        }
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .toggles-wrapper {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+        }
+        .toggle-container input { width: 16px; height: 16px; cursor: pointer; }
+        .trap-color { color: #ff9800; accent-color: #ff9800;}
+        .darkroom-color { color: #bb86fc; accent-color: #bb86fc;}
+
+        button {
+            background-color: #00adb5;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button:hover { background-color: #00828a; }
+        .shuffle-btn { background-color: #ff9800; }
+        .shuffle-btn:hover { background-color: #e68a00; }
+        .edit-btn { background-color: #5a6268; }
+        .edit-btn:hover { background-color: #495057; }
+        .hint-btn { background-color: #673ab7; }
+        .hint-btn:hover { background-color: #512da8; }
+        .nav-btn { background-color: #007acc; font-weight: bold; }
+        .nav-btn:hover { background-color: #005999; }
+        
+        .mode-btn {
+            background-color: #333;
+            border: 1px solid #444;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .mode-btn.active {
+            background-color: #393e46;
+            border-color: #00adb5;
+            color: #00adb5;
+            font-weight: bold;
+        }
+        .status-box {
+            background-color: #252830;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 15px;
+            font-weight: 500;
+            border: 1px solid #393e46;
+        }
+        .target-highlight { color: #00adb5; font-weight: bold; }
+        .mode-panel { display: none; }
+        .mode-panel.active { display: block; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .word-card {
+            background-color: #2d2d2d;
+            border: 1px solid #444;
+            border-left: 4px solid var(--rainbow-color, #777) !important; 
+            border-radius: 6px;
+            padding: 12px 6px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 50px;
+        }
+        .word-card:hover:not(.correct) { background-color: #3d3d3d; }
+        .word-card.correct { background-color: #0f5132 !important; border-color: #0f5132; color: #bcd0c7; cursor: default; }
+        .word-card.wrong { background-color: #842029 !important; border-color: #842029; color: #ea9999; animation: shake 0.3s ease; }
+        .station-badge { font-size: 11px; color: #00adb5; margin-top: 4px; background: rgba(0, 173, 181, 0.1); padding: 1px 4px; border-radius: 4px; }
+
+        .test-container { max-width: 450px; margin: 15px auto; display: flex; flex-direction: column; gap: 8px; }
+        .test-block { background-color: #2d2d2d; border: 1px solid #444; padding: 12px; border-radius: 6px; font-size: 15px; }
+        .test-block.neighbor { color: #888; font-style: italic; background-color: #1a1a1a; }
+        .test-block.target { border: 2px dashed #00adb5; background-color: #252830; }
+        .test-input {
+            width: 80%;
+            padding: 8px;
+            font-size: 16px;
+            background-color: #121212;
+            color: #fff;
+            border: 1px solid #00adb5;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .test-feedback { margin-top: 8px; font-weight: bold; font-size: 14px; min-height: 18px;}
+        .live-hint { font-size: 13px; color: #bb86fc; font-style: italic; margin-top: 6px; display: block; min-height: 16px; }
+
+        .manager-row {
+            background: #2d2d2d; 
+            border: 1px solid #444; 
+            padding: 10px 14px; 
+            border-radius: 6px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .manager-row.active-row { border: 1px solid #00adb5; background-color: #1a2a30; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Zihin Sarayı</h1>
+    
+    <div id="trainingScreen">
+        <div class="palace-selector-zone">
+            <select id="palaceSelect" onchange="switchPalace()"></select>
+            <button onclick="switchScreen('management')" class="nav-btn" style="font-size: 13px; padding: 5px 10px;">📂 Listeleri Yönet</button>
+        </div>
+        
+        <div class="button-group">
+            <button id="toggleInputBtn" class="edit-btn" onclick="toggleInputPanel()">Düzenle</button>
+            <button id="shuffleBtn" class="shuffle-btn" onclick="triggerRefresh()">Karıştır</button>
+            <button onclick="clearCurrentPalaceErrors()" style="background-color: #b30000; font-size: 12px; padding: 4px 8px;">Hataları Sıfırla</button>
+        </div>
+
+        <div id="inputPanel" class="input-panel" style="display:none;">
+            <div id="wordRowsContainer" class="word-rows-container"></div>
+            <button onclick="addInputRow('', '')" class="add-row-btn">➕ Yeni Ekle</button>
+            <div>
+                <button id="startBtn" onclick="initSystem()" style="background-color: #4caf50; width: 100%; font-weight: bold;">Kaydet ve Kapat</button>
+            </div>
+        </div>
+
+        <div class="options-group">
+            <div class="mode-selection">
+                <button id="modeNormal" class="mode-btn active" onclick="setMode('normal')">1 → N</button>
+                <button id="modeReverse" class="mode-btn" onclick="setMode('reverse')">N → 1</button>
+                <button id="modeSandwich" class="mode-btn" onclick="setMode('sandwich')">🥪 Sandviç</button>
+                <button id="modeStation" class="mode-btn" onclick="setMode('station')">🔢 Sıra No</button>
+            </div>
+            
+            <div class="toggles-wrapper">
+                <label class="toggle-container trap-color" id="trapToggleContainer">
+                    <input type="checkbox" id="trapToggle" onchange="resetGridGame()">
+                    <span>Tuzak Kelimeler</span>
+                </label>
+                <label class="toggle-container darkroom-color">
+                    <input type="checkbox" id="darkRoomToggle" onchange="triggerRefresh()">
+                    <span>Sadece Hatalılar</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="status-box" id="statusBox">Yükleniyor...</div>
+
+        <div id="gridPanel" class="mode-panel active">
+            <div style="margin-bottom: 10px;">
+                <button onclick="showGridHint()" class="hint-btn" style="padding: 5px 12px; font-size: 13px;">İpucu Al</button>
+                <div id="gridHintDisplay" class="live-hint"></div>
+            </div>
+            <div class="grid-container" id="wordsGrid"></div>
+        </div>
+
+        <div id="sandwichPanel" class="mode-panel">
+            <div class="test-container" id="swTargetBlock">
+                <div class="test-block neighbor" id="swAbove">-</div>
+                <div class="test-block target">
+                    <span style="color:#00adb5; font-weight:bold;" id="swTargetStation">İstasyon #?</span>
+                    <span id="swHintDisplay" class="live-hint"></span>
+                    <input type="text" id="swInput" class="test-input" placeholder="Kelime nedir?" autocomplete="off">
+                    <div class="test-feedback" id="swFeedback); integrity"></div>
+                </div>
+                <div class="test-block neighbor" id="swBelow">-</div>
+            </div>
+            <div class="button-group">
+                <button onclick="checkSandwichAnswer()" style="background-color: #4caf50;">Kontrol</button>
+                <button onclick="showHint('sandwich')" class="hint-btn">İpucu</button>
+                <button onclick="revealSandwichAnswer()" style="background-color: #777;">Cevap</button>
+                <button onclick="pickRandomSandwich()" style="background-color: #00adb5;">Pas</button>
+            </div>
+        </div>
+
+        <div id="stationPanel" class="mode-panel">
+            <div class="test-container" id="stTargetBlock">
+                <div class="test-block target">
+                    <span style="color:#fff; font-size: 24px; font-weight: bold; display:block; margin-bottom: 10px;" id="stTargetWord">-</span>
+                    <span id="stHintDisplay" class="live-hint"></span>
+                    <input type="number" id="stInput" class="test-input" placeholder="Sıra numarası?" autocomplete="off" min="1">
+                    <div class="test-feedback" id="stFeedback"></div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button onclick="checkStationAnswer()" style="background-color: #4caf50;">Kontrol</button>
+                <button onclick="showHint('station')" class="hint-btn">İpucu</button>
+                <button onclick="revealStationAnswer()" style="background-color: #777;">Cevap</button>
+                <button onclick="pickRandomStationTest()" style="background-color: #00adb5;">Pas</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="managementScreen" style="display: none;">
+        <h2 style="color: #00adb5; font-size: 20px;">Listeler</h2>
+        
+        <div class="input-panel" style="display: flex; gap: 10px; max-width: 500px; margin: 0 auto 20px auto;">
+            <input type="text" id="newPalaceName" placeholder="Liste Adı..." style="flex: 1; padding: 8px; background-color: #2d2d2d; color:#fff; border:1px solid #00adb5; border-radius: 6px;">
+            <button onclick="createNewPalace()" style="background-color: #4caf50; font-weight: bold;">➕ Oluştur</button>
+        </div>
+
+        <div id="palaceManagerList" style="max-width: 500px; margin: 0 auto; text-align: left;"></div>
+        <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;">
+        <button onclick="switchScreen('training')" class="edit-btn">🔙 Geri Dön</button>
+    </div>
+
+</div>
+
+<script>
+    let activePalace = "palace1";
+    let palaceDirectory = []; 
+    let originalList = [];  
+    let activePool = [];    
+    let shuffledList = [];  
+    let expectedIndex = 0;  
+    let currentMode = 'normal'; 
+    let correctCount = 0;
+    let sandwichTargetItem = null;
+    let stationTargetItem = null;
+
+    const trapWordsPool = ["der Hund", "die Katze", "das Haus", "der Apfel", "trinken", "schön"];
+
+    window.onload = function() {
+        initDirectory();
+        loadPalaceData(activePalace);
+    };
+
+    function initDirectory() {
+        let savedDir = localStorage.getItem('mp_palace_directory');
+        if (!savedDir) {
+            palaceDirectory = [
+                { id: "palace1", name: "Oda 1" },
+                { id: "palace2", name: "Oda 2" },
+                { id: "palace3", name: "Oda 3" }
+            ];
+            localStorage.setItem('mp_palace_directory', JSON.stringify(palaceDirectory));
+        } else {
+            palaceDirectory = JSON.parse(savedDir);
+        }
+        renderPalaceSelector();
+    }
+
+    function renderPalaceSelector() {
+        const select = document.getElementById('palaceSelect');
+        select.innerHTML = '';
+        palaceDirectory.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id; opt.innerText = p.name; select.appendChild(opt);
+        });
+        select.value = activePalace;
+    }
+
+    function serializeRowsToText() {
+        const rows = document.querySelectorAll('.input-row');
+        let lines = [];
+        rows.forEach(row => {
+            let word = row.querySelector('.row-word').value.trim();
+            let hint = row.querySelector('.row-hint').value.trim();
+            if (word) lines.push(hint ? `${word} // ${hint}` : word);
+        });
+        return lines.join('\n');
+    }
+
+    function switchScreen(screenName) {
+        localStorage.setItem('mp_words_' + activePalace, serializeRowsToText());
+        if (screenName === 'management') {
+            document.getElementById('trainingScreen').style.display = 'none';
+            document.getElementById('managementScreen').style.display = 'block';
+            renderManagementList();
+        } else {
+            document.getElementById('managementScreen').style.display = 'none';
+            document.getElementById('trainingScreen').style.display = 'block';
+            loadPalaceData(activePalace);
+        }
+    }
+
+    function switchPalace() {
+        localStorage.setItem('mp_words_' + activePalace, serializeRowsToText());
+        activePalace = document.getElementById('palaceSelect').value;
+        loadPalaceData(activePalace);
+    }
+
+    function addInputRow(word = '', hint = '') {
+        const container = document.getElementById('wordRowsContainer');
+        const row = document.createElement('div');
+        row.className = 'input-row';
+        row.innerHTML = `
+            <div class="row-num"></div>
+            <input type="text" class="row-word" placeholder="Kelime" value="${word}" autocomplete="off">
+            <input type="text" class="row-hint" placeholder="İpucu" value="${hint}" autocomplete="off">
+            <button class="row-del" onclick="removeInputRow(this)">❌</button>
+        `;
+        container.appendChild(row);
+        reindexRows();
+        row.querySelector('.row-word').focus();
+    }
+
+    function removeInputRow(buttonElement) {
+        buttonElement.parentElement.remove();
+        reindexRows();
+    }
+
+    function reindexRows() {
+        document.querySelectorAll('.row-num').forEach((numDiv, index) => {
+            numDiv.innerText = (index + 1) + ".";
+        });
+    }
+
+    function loadPalaceData(palaceKey) {
+        let savedWords = localStorage.getItem('mp_words_' + palaceKey) || "";
+        const container = document.getElementById('wordRowsContainer');
+        container.innerHTML = '';
+
+        if (savedWords) {
+            savedWords.split('\n').forEach(line => {
+                let parts = line.split('//');
+                addInputRow(parts[0]?.trim() || "", parts[1]?.trim() || "");
+            });
+        }
+        if (container.children.length === 0) addInputRow('', '');
+        initSystem(true);
+    }
+
+    function initSystem(isSilent = false) {
+        const text = serializeRowsToText();
+        localStorage.setItem('mp_words_' + activePalace, text);
+        originalList = text.split('\n').map(w => w.trim()).filter(w => w.length > 0).map((line, idx) => {
+            let parts = line.split('//');
+            return { text: parts[0].trim(), hint: parts[1] ? parts[1].trim() : "", realIdx: idx };
+        });
+        if(!isSilent) {
+            document.getElementById('inputPanel').style.display = 'none';
+            document.getElementById('toggleInputBtn').innerText = "Düzenle";
+        }
+        triggerRefresh();
+    }
+
+    function renderManagementList() {
+        const container = document.getElementById('palaceManagerList'); container.innerHTML = '';
+        palaceDirectory.forEach(p => {
+            let count = (localStorage.getItem('mp_words_' + p.id) || "").split('\n').filter(w => w.trim()).length;
+            const row = document.createElement('div');
+            row.className = `manager-row ${p.id === activePalace ? 'active-row' : ''}`;
+            row.innerHTML = `
+                <div><strong>${p.name}</strong> <span style="font-size:12px; color:#aaa;">(${count} Kelime)</span></div>
+                <div style="display:flex; gap:5px;">
+                    <button onclick="loadPalaceFromManager('${p.id}')" style="padding: 4px 8px; font-size: 12px;">Seç</button>
+                    <button onclick="deletePalace('${p.id}')" style="background-color: #b30000; padding: 4px 8px; font-size: 12px;" ${palaceDirectory.length <= 1 ? 'disabled' : ''}>Sil</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function createNewPalace() {
+        const input = document.getElementById('newPalaceName'); const name = input.value.trim();
+        if(!name) return;
+        const newId = "palace_" + Date.now();
+        palaceDirectory.push({ id: newId, name: name });
+        localStorage.setItem('mp_palace_directory', JSON.stringify(palaceDirectory));
+        localStorage.setItem('mp_words_' + newId, "");
+        input.value = ""; activePalace = newId;
+        renderPalaceSelector(); renderManagementList();
+    }
+
+    function loadPalaceFromManager(id) { activePalace = id; renderPalaceSelector(); switchScreen('training'); }
+
+    function deletePalace(id) {
+        if (palaceDirectory.length <= 1 || !confirm("Silinsin mi?")) return;
+        palaceDirectory = palaceDirectory.filter(p => p.id !== id);
+        localStorage.setItem('mp_palace_directory', JSON.stringify(palaceDirectory));
+        localStorage.removeItem('mp_words_' + id); localStorage.removeItem('mp_errors_' + id);
+        if (activePalace === id) activePalace = palaceDirectory[0].id;
+        renderPalaceSelector(); renderManagementList();
+    }
+
+    function toggleInputPanel() {
+        const panel = document.getElementById('inputPanel'); const btn = document.getElementById('toggleInputBtn');
+        if (panel.style.display === 'none') { panel.style.display = 'block'; btn.innerText = "Kapat"; } 
+        else { panel.style.display = 'none'; btn.innerText = "Düzenle"; }
+    }
+
+    function prepareActivePool() {
+        let errorLog = JSON.parse(localStorage.getItem('mp_errors_' + activePalace) || "{}");
+        if (document.getElementById('darkRoomToggle').checked) {
+            activePool = originalList.filter(item => errorLog[item.text] > 0);
+            if(activePool.length === 0) {
+                document.getElementById('darkRoomToggle').checked = false; activePool = [...originalList];
+            }
+        } else { activePool = [...originalList]; }
+    }
+
+    function logError(wordText) {
+        let errorLog = JSON.parse(localStorage.getItem('mp_errors_' + activePalace) || "{}");
+        errorLog[wordText] = (errorLog[wordText] || 0) + 1;
+        localStorage.setItem('mp_errors_' + activePalace, JSON.stringify(errorLog));
+    }
+
+    function clearCurrentPalaceErrors() {
+        if(confirm("Sıfırlansın mı?")) { localStorage.removeItem('mp_errors_' + activePalace); triggerRefresh(); }
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('modeNormal').classList.toggle('active', mode === 'normal');
+        document.getElementById('modeReverse').classList.toggle('active', mode === 'reverse');
+        document.getElementById('modeSandwich').classList.toggle('active', mode === 'sandwich');
+        document.getElementById('modeStation').classList.toggle('active', mode === 'station');
+        
+        document.getElementById('gridPanel').classList.remove('active');
+        document.getElementById('sandwichPanel').classList.remove('active');
+        document.getElementById('stationPanel').classList.remove('active');
+
+        if (mode === 'sandwich') document.getElementById('sandwichPanel').classList.add('active');
+        else if (mode === 'station') document.getElementById('stationPanel').classList.add('active');
+        else document.getElementById('gridPanel').classList.add('active');
+
+        document.getElementById('trapToggleContainer').style.display = (mode==='sandwich'||mode==='station') ? 'none' : 'flex';
+        triggerRefresh();
+    }
+
+    function triggerRefresh() {
+        if (originalList.length === 0) {
+            document.getElementById('statusBox').innerText = "Liste boş."; document.getElementById('wordsGrid').innerHTML = ''; return;
+        }
+        prepareActivePool();
+        if (currentMode === 'sandwich') pickRandomSandwich();
+        else if (currentMode === 'station') pickRandomStationTest();
+        else resetGridGame();
+    }
+
+    function resetGridGame() {
+        correctCount = 0; expectedIndex = (currentMode === 'normal') ? 0 : activePool.length - 1;
+        document.getElementById('gridHintDisplay').innerText = ""; 
+        shuffledList = activePool.map((item, index) => { return { ...item, poolIdx: index, isTrap: false }; });
+
+        if (document.getElementById('trapToggle').checked && currentMode !== 'sandwich' && currentMode !== 'station') {
+            let trapCount = Math.min(Math.max(Math.ceil(activePool.length * 0.3), 1), 4);
+            let added = 0;
+            for(let t of trapWordsPool) {
+                if(!originalList.some(o => o.text.toLowerCase() === t.toLowerCase()) && added < trapCount) {
+                    shuffledList.push({ text: t, hint: "", realIdx: -1, poolIdx: -1, isTrap: true }); added++;
+                }
+            }
+        }
+        shuffledList.sort(() => 0.5 - Math.random()); renderGrid(); updateGridStatus();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('wordsGrid'); grid.innerHTML = '';
+        const colors = ['#ff5252', '#ff7a00', '#ffea00', '#00e676', '#00b0ff', '#cc66ff'];
+        shuffledList.forEach((item) => {
+            const card = document.createElement('div'); card.className = 'word-card';
+            card.style.setProperty('--rainbow-color', colors[Math.floor(Math.random() * colors.length)]);
+            card.innerText = item.text; card.onclick = () => handleGridCardClick(card, item);
+            grid.appendChild(card);
+        });
+    }
+
+    function handleGridCardClick(cardElement, item) {
+        if (cardElement.classList.contains('correct')) return;
+        if (!item.isTrap && item.poolIdx === expectedIndex) {
+            cardElement.classList.add('correct');
+            const b = document.createElement('span'); b.className = 'station-badge'; b.innerText = `#${item.realIdx + 1}`;
+            cardElement.appendChild(b);
+            document.getElementById('gridHintDisplay').innerText = ""; correctCount++;
+            if (currentMode === 'normal') expectedIndex++; else expectedIndex--;
+            if (correctCount === activePool.length) document.getElementById('statusBox').innerText = "🎉 Tamamlandı!"; else updateGridStatus();
+        } else {
+            cardElement.classList.add('wrong'); if(!item.isTrap) logError(item.text);
+            setTimeout(() => cardElement.classList.remove('wrong'), 300);
+        }
+    }
+
+    function updateGridStatus() {
+        let next = activePool[expectedIndex] ? activePool[expectedIndex].realIdx + 1 : "?";
+        document.getElementById('statusBox').innerHTML = `İlerleme: <span class="target-highlight">${correctCount}/${activePool.length}</span> | Hedef: <span class="target-highlight">İstasyon #${next}</span>`;
+    }
+
+    function showGridHint() {
+        let item = activePool[expectedIndex];
+        document.getElementById('gridHintDisplay').innerText = item ? (item.hint ? `💡 İpucu (#${item.realIdx + 1}): ${item.hint}` : "❌ İpucu yok.") : "";
+    }
+
+    function pickRandomSandwich() {
+        if (activePool.length === 0) return;
+        sandwichTargetItem = activePool[Math.floor(Math.random() * activePool.length)];
+        let idx = sandwichTargetItem.realIdx;
+        document.getElementById('swInput').value = ""; document.getElementById('swFeedback').innerText = ""; document.getElementById('swHintDisplay').innerText = "";
+        document.getElementById('swAbove').innerText = idx > 0 ? `⬆️ #${idx}: ${originalList[idx - 1].text}` : "⬆️ [Başlangıç]";
+        document.getElementById('swTargetStation').innerText = `Hedef İstasyon #${idx + 1}`;
+        document.getElementById('swBelow').innerText = idx < originalList.length - 1 ? `⬇️ #${idx + 2}: ${originalList[idx + 1].text}` : "⬇️ [Son]";
+        document.getElementById('swInput').focus();
+    }
+
+    function checkSandwichAnswer() {
+        const ans = document.getElementById('swInput').value.trim(); const f = document.getElementById('swFeedback'); if (!ans) return;
+        if (ans.toLowerCase() === sandwichTargetItem.text.toLowerCase()) { f.innerText = "✅ Doğru"; f.style.color = "#4caf50"; } 
+        else { f.innerText = "❌ Yanlış"; f.style.color = "#f44336"; logError(sandwichTargetItem.text); }
+    }
+
+    function revealSandwichAnswer() {
+        document.getElementById('swFeedback').innerText = `💡 Cevap: ${sandwichTargetItem.text}`;
+        document.getElementById('swFeedback').style.color = "#00adb5"; document.getElementById('swInput').value = sandwichTargetItem.text;
+    }
+
+    function pickRandomStationTest() {
+        if (activePool.length === 0) return;
+        stationTargetItem = activePool[Math.floor(Math.random() * activePool.length)];
+        document.getElementById('stTargetWord').innerText = stationTargetItem.text;
+        document.getElementById('stInput').value = ""; document.getElementById('stFeedback').innerText = ""; document.getElementById('stHintDisplay').innerText = "";
+        document.getElementById('stInput').focus();
+    }
+
+    function checkStationAnswer() {
+        const num = document.getElementById('stInput').value.trim(); const f = document.getElementById('stFeedback'); if (!num) return;
+        if (parseInt(num) === (stationTargetItem.realIdx + 1)) { f.innerText = "✅ Doğru"; f.style.color = "#4caf50"; } 
+        else { f.innerText = "❌ Yanlış"; f.style.color = "#f44336"; logError(stationTargetItem.text); }
+    }
+
+    function revealStationAnswer() {
+        let correct = stationTargetItem.realIdx + 1;
+        document.getElementById('stFeedback').innerText = `💡 Sıra No: #${correct}`;
+        document.getElementById('stFeedback').style.color = "#00adb5"; document.getElementById('stInput').value = correct;
+    }
+
+    function showHint(type) {
+        let item = (type === 'sandwich') ? sandwichTargetItem : stationTargetItem;
+        let display = document.getElementById(type === 'sandwich' ? 'swHintDisplay' : 'stHintDisplay');
+        if (item) display.innerText = item.hint ? `💡 İpucu: ${item.hint}` : "❌ İpucu yok.";
+    }
+
+    document.getElementById('swInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') checkSandwichAnswer(); });
+    document.getElementById('stInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') checkStationAnswer(); });
+</script>
+
+</body>
+</html>
